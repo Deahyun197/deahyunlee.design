@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bumju 범주 — Deahyun Lee</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #111111;
+    --muted: #888888;
+    --light: #cccccc;
+    --border: #e8e8e8;
+    --panel: #f3f3f1;
+    --s: 11px;
+    --m: 28px;
+    --l: 100px;
+    --font: 'DM Sans', -apple-system, sans-serif;
+    --header-top-h: 60px;
+    --header-right-w: 48px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font);
+    font-size: var(--s);
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    padding-right: var(--header-right-w);
+  }
+
+  /* ── TOP HEADER ── */
+  .header-top {
+    position: fixed;
+    top: 0; left: 0;
+    right: var(--header-right-w);
+    height: var(--header-top-h);
+    z-index: 300;
+    display: flex;
+    align-items: center;
+    gap: 48px;
+    padding: 0 40px;
+    background: rgba(255,255,255,0.93);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    font-size: var(--s);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  nav { display: flex; gap: 32px; list-style: none; }
+  nav a {
+    font-size: var(--s);
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  nav a:hover { color: var(--text); }
+
+  /* ── RIGHT SIDE HEADER ── */
+  .header-right {
+    position: fixed;
+    top: var(--header-top-h);
+    right: 0;
+    width: var(--header-right-w);
+    height: calc(100vh - var(--header-top-h));
+    z-index: 300;
+    background: rgba(255,255,255,0.93);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+  }
+  .header-right-name {
+    font-size: var(--s);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    white-space: nowrap;
+  }
+  .header-right-divider { width: 1px; height: 32px; background: var(--light); }
+  .header-right-school {
+    font-size: var(--s);
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    white-space: nowrap;
+  }
+
+  /* ── REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── PROJECT HEADER ── */
+  .project-header {
+    margin-top: var(--header-top-h);
+    padding: 72px 64px 56px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 40px;
+  }
+  .project-header-left { flex: 1; }
+  .project-num {
+    font-size: var(--s);
+    color: var(--light);
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+  }
+  .project-title {
+    font-size: clamp(40px, 5.5vw, 72px);
+    font-weight: 300;
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .project-tags-header {
+    font-size: var(--s);
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .project-header-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .meta-item {
+    text-align: right;
+  }
+  .meta-label {
+    font-size: var(--s);
+    color: var(--light);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  .meta-value {
+    font-size: var(--s);
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  /* ── MAIN LAYOUT: B type ── */
+  .project-body {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* Left: image stack */
+  .img-col {
+    width: 55%;
+    border-left: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .img-item {
+    width: 100%;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    background: var(--panel);
+  }
+  .img-item:last-child { border-bottom: none; }
+  .img-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.8s cubic-bezier(.25,.46,.45,.94);
+  }
+  .img-item:hover img { transform: scale(1.03); }
+
+  /* Right: sticky text */
+  .text-col {
+    width: 45%;
+    position: sticky;
+    top: var(--header-top-h);
+    height: calc(100vh - var(--header-top-h));
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 64px 52px;
+    gap: 36px;
+  }
+  .text-col::-webkit-scrollbar { width: 0; }
+
+  .text-section-label {
+    font-size: var(--s);
+    color: var(--light);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .text-desc {
+    font-size: 13px;
+    line-height: 2;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+    white-space: pre-line;
+  }
+  .text-divider {
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+  }
+  .text-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 16px;
+  }
+  .info-label {
+    font-size: var(--s);
+    color: var(--light);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .info-value {
+    font-size: var(--s);
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    line-height: 1.6;
+  }
+  .back-link {
+    font-size: var(--s);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: opacity 0.25s;
+  }
+  .back-link:hover { opacity: 0.4; }
+  .back-link::before { content: '←'; font-size: 13px; }
+
+  /* ── PROJECT NAV ── */
+  .project-nav {
+    display: flex;
+    border-top: 1px solid var(--border);
+  }
+  .project-nav-item {
+    flex: 1;
+    padding: 40px 52px;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: background 0.25s;
+    border-right: 1px solid var(--border);
+  }
+  .project-nav-item:last-child { border-right: none; }
+  .project-nav-item:hover { background: var(--panel); }
+  .project-nav-label {
+    font-size: var(--s);
+    color: var(--light);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .project-nav-name {
+    font-size: var(--s);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .project-nav-item.next { align-items: flex-end; text-align: right; }
+  .project-nav-spacer { flex: 1; }
+
+  /* ── FOOTER ICONS ── */
+  .footer-icons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 28px;
+  }
+  .footer-icon {
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .footer-icon:hover {
+    color: var(--text);
+    border-color: var(--text);
+  }
+  .footer-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 96px 52px;
+    border-top: 1px solid var(--border);
+    gap: 48px;
+  }
+  .footer-col { max-width: 480px; }
+  .footer-label {
+    font-size: var(--s);
+    color: var(--muted);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .footer-headline {
+    font-size: var(--m);
+    font-weight: 300;
+    line-height: 1.3;
+    margin-bottom: 24px;
+  }
+  .footer-body {
+    font-size: var(--s);
+    color: var(--muted);
+    line-height: 2;
+    letter-spacing: 0.02em;
+  }
+  .footer-body a {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: opacity 0.2s;
+  }
+  .footer-body a:hover { opacity: 0.5; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 860px) {
+    :root { --l: 52px; --m: 22px; --header-right-w: 0px; }
+    body { padding-right: 0; }
+    .header-right { display: none; }
+    .header-top { right: 0; padding: 0 20px; gap: 24px; }
+    .project-header { flex-direction: column; align-items: flex-start; padding: 48px 24px 40px; }
+    .project-header-meta { align-items: flex-start; }
+    .project-body { flex-direction: column; }
+    .img-col { width: 100%; border-right: none; }
+    .text-col {
+      width: 100%;
+      position: relative;
+      top: 0;
+      height: auto;
+      padding: 48px 24px;
+    }
+    .project-nav-item { padding: 28px 24px; }
+    footer { padding: 64px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header-top">
+  <a class="logo" href="index.html">Deahyun Lee</a>
+  <nav>
+    <a href="index.html#projects">Work</a>
+    <a href="about.html">About</a>
+    <a href="index.html#footer">Contact</a>
+  </nav>
+</header>
+
+<aside class="header-right">
+  <span class="header-right-name">Deahyun Lee</span>
+  <div class="header-right-divider"></div>
+  <span class="header-right-school">California College of the Arts</span>
+</aside>
+
+<!-- PROJECT HEADER -->
+<div class="project-header reveal" data-delay="0">
+  <div class="project-header-left">
+    <p class="project-num">04</p>
+    <h1 class="project-title">Bumju 범주</h1>
+    <p class="project-tags-header">Brand Identity, Packaging, Typography</p>
+  </div>
+  <div class="project-header-meta">
+    <div class="meta-item">
+      <p class="meta-label">Year</p>
+      <p class="meta-value">2024</p>
+    </div>
+    <div class="meta-item">
+      <p class="meta-label">Role</p>
+      <p class="meta-value">Brand Designer</p>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN: B layout -->
+<div class="project-body" style="flex-direction: row-reverse;">
+
+  <!-- Left: images -->
+  <div class="img-col">
+    <div class="img-item reveal" data-delay="0" style="height: 60vh;">
+      <!--
+        이미지 교체: <img src="images/04a.jpg"> 주석 풀고 사용
+        placeholder는 지워도 됨
+      -->
+      <img src="images/04a.jpg" alt="Bumju 범주 — Image 1" style="height:100%;">
+    </div>
+    <div class="img-item reveal" data-delay="80" style="height: 60vh;">
+      <img src="images/04b.jpg" alt="Bumju 범주 — Image 2" style="height:100%;">
+    </div>
+    <div class="img-item reveal" data-delay="160" style="height: 60vh;">
+      <img src="images/04c.jpg" alt="Bumju 범주 — Image 3" style="height:100%;">
+    </div>
+    <div class="img-item reveal" data-delay="240" style="height: 60vh;">
+      <img src="images/04d.jpg" alt="Bumju 범주 — Image 4" style="height:100%;">
+    </div>
+  </div>
+
+  <!-- Right: sticky text -->
+  <div class="text-col">
+
+    <a href="index.html#projects" class="back-link">All Work</a>
+
+    <div class="text-divider"></div>
+
+    <div>
+      <p class="text-section-label">About</p>
+      <p class="text-desc">Bumju is a soju branding project that reinterprets Korean drinking culture through a bold and modern identity. The name combines 범 (tiger) and 주 (alcohol), symbolizing strength and heritage.
+
+The design emphasizes strong typographic hierarchy, with 범주 as the central element, creating a clean and premium visual presence. The packaging system includes multiple colorways — gold, mint, and premium black — each maintaining the same typographic energy with a distinct character.</p>
+    </div>
+
+    <div class="text-divider"></div>
+
+    <div class="text-info-grid">
+      <div>
+        <p class="info-label">Type</p>
+        <p class="info-value">Brand Identity, Packaging, Typography</p>
+      </div>
+      <div>
+        <p class="info-label">Year</p>
+        <p class="info-value">2024</p>
+      </div>
+      <div>
+        <p class="info-label">Role</p>
+        <p class="info-value">Brand Designer</p>
+      </div>
+      <div>
+        <p class="info-label">School</p>
+        <p class="info-value">CCA San Francisco</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PROJECT NAVIGATION -->
+<nav class="project-nav">
+  <a href="project-03.html" class="project-nav-item prev">
+    <span class="project-nav-label">← Previous</span>
+    <span class="project-nav-name">03 — Dog Is Our Friend</span>
+  </a>
+  <div class="project-nav-spacer"></div>
+</nav>
+
+<!-- FOOTER -->
+<footer id="footer">
+  <div class="footer-col reveal" data-delay="0">
+    <p class="footer-label">Contact</p>
+    <p class="footer-headline">Let's work<br>together.</p>
+    <p class="footer-body">
+      <a href="mailto:deahyun@cca.edu">deahyun@cca.edu</a><br>
+      (415) 283-9295<br>
+      <a href="https://daehyunlee.design" target="_blank">daehyunlee.design</a><br><br>
+    </p>
+    <div class="footer-icons">
+      <a href="https://instagram.com/deahyuni197" target="_blank" class="footer-icon" title="Instagram">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="5"/>
+          <circle cx="12" cy="12" r="4"/>
+          <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/>
+        </svg>
+      </a>
+      <a href="https://www.linkedin.com/in/deahyun-lee-b4b7b0382/" target="_blank" class="footer-icon" title="LinkedIn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="3"/>
+          <path d="M7 10v7"/>
+          <path d="M7 7v.01"/>
+          <path d="M11 17v-4c0-1.1.9-2 2-2s2 .9 2 2v4"/>
+          <path d="M11 10v7"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const revealEls = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        const delay = parseInt(e.target.dataset.delay || 0);
+        setTimeout(() => { e.target.classList.add('visible'); }, delay);
+        revealObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  revealEls.forEach(el => revealObserver.observe(el));
+</script>
+</body>
+</html>
